@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Recomendador Inteligente - Colegio Campestre Horizontes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #1e2a3e;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 1.8rem 2rem 2rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 0.25rem;
+            color: #0b3b5f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1::before {
+            content: "📚";
+            font-size: 2rem;
+        }
+        .subtitulo {
+            color: #2c5a7a;
+            border-left: 4px solid #f4a261;
+            padding-left: 12px;
+            margin-bottom: 1.8rem;
+            font-weight: 500;
+        }
+        .campo {
+            margin-bottom: 1.4rem;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #1e4663;
+        }
+        select, input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            background: #ffffff;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #f4a261;
+            box-shadow: 0 0 0 3px rgba(244,162,97,0.2);
+        }
+        button {
+            background: #0b3b5f;
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            margin-top: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+        button:hover {
+            background: #1e5a7a;
+        }
+        .resultados {
+            margin-top: 2rem;
+            background: #fef9e6;
+            border-radius: 24px;
+            padding: 1.2rem;
+            border-left: 6px solid #f4a261;
+        }
+        .libro {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .libro h3 {
+            margin: 0 0 0.25rem;
+            color: #0b3b5f;
+        }
+        .libro p {
+            margin: 0.3rem 0;
+            font-size: 0.9rem;
+            color: #2c3e4e;
+        }
+        .badge {
+            display: inline-block;
+            background: #e9ecef;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+        .footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6c7a8a;
+        }
+        .error {
+            color: #d9534f;
+            background: #f2dede;
+            border-radius: 16px;
+            padding: 0.7rem;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 550px) {
+            .container { padding: 1.2rem; }
+            h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Recomendador inteligente<br>Colegio Campestre Horizontes</h1>
+    <div class="subtitulo">Responde 7 preguntas y descubre dos libros ideales para ti</div>
+
+    <form id="formRecomienda">
+        <div class="campo">
+            <label>1. Edad del lector</label>
+            <select id="edad" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Niños">Niños</option>
+                <option value="Jóvenes">Jóvenes</option>
+                <option value="Adultos">Adultos</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>2. Tipo de lectura</label>
+            <select id="tipo" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Álbum">Álbum (con imágenes)</option>
+                <option value="Novela">Novela (historia larga)</option>
+                <option value="Cuentos">Cuentos (relatos cortos)</option>
+                <option value="Crónica o Ensayo">Crónica o Ensayo</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>3. Emoción que buscas</label>
+            <select id="emocion" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Aventura">Aventura</option>
+                <option value="Aprendizaje">Aprendizaje</option>
+                <option value="Risa">Risa / Humor</option>
+                <option value="Fantasía">Fantasía</option>
+                <option value="Misterio">Misterio / Terror</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>4. Ritmo (rapidez de la trama)</label>
+            <select id="ritmo" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Emocionante">Emocionante (rápido)</option>
+                <option value="Normal">Normal</option>
+                <option value="Tranquilo">Tranquilo (pausado)</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>5. Nivel de lectura (complejidad)</label>
+            <select id="nivel" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Emocionante">Emocionante (desafiante)</option>
+                <option value="Normal">Normal</option>
+                <option value="Tranquilo">Tranquilo (sencillo)</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>6. Palabra clave (tema que te gusta) - Opcional</label>
+            <input type="text" id="palabraClave" placeholder="ej: amor, magia, guerra, familia, amistad, miedo...">
+        </div>
+        <div class="campo">
+            <label>7. Tipo de protagonista preferido</label>
+            <select id="protagonista" required>
+                <option value="" selected>-- Selecciona una opción --</option>
+                <option value="Adulto">Adulto</option>
+                <option value="Joven">Joven (adolescente)</option>
+                <option value="Niño">Niño / Niña</option>
+                <option value="Animal">Animal</option>
+                <option value="Grupo">Grupo de personajes</option>
+                <option value="Persona mayor">Persona mayor (anciano)</option>
+                <option value="Criatura mágica">Criatura mágica / Monstruo</option>
+            </select>
+        </div>
+        <button type="submit">🔍 Recomendar dos libros</button>
+    </form>
+
+    <div id="resultado" class="resultados" style="display: none;"></div>
+    <div class="footer">✨ Basado en nuestra colección de 120 libros · Elige el que más te inspire</div>
+</div>
+
+<script>
+    // BASE DE DATOS (120 libros) - misma que antes, omito por brevedad pero está completa
+    // Para que el código no se alargue excesivamente, aquí debes incluir el array 'libros' que ya tienes.
+    // Como es muy extenso, lo he copiado al final del script (ver abajo). Por ahora pongo una declaración vacía.
+        // --------------------------------------------------------------
+    // BASE DE DATOS COMPLETA (120 libros con Protagonista)
+    // --------------------------------------------------------------
+    const libros = [
+        { Autor: "Abad Faciolince, Héctor", Titulo: "El olvido que seremos", PalabrasClave: "memoria, familia, violencia, Colombia", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Adichie Ngozi, Chimamanda", Titulo: "Medio sol amarillo", PalabrasClave: "guerra, Biafra, hermanas, política", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Alighieri, Dante", Titulo: "Divina Comedia", PalabrasClave: "infierno, purgatorio, paraíso, alegoría", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Allende, Isabel", Titulo: "La casa de los espíritus", PalabrasClave: "realismo mágico, familia, dictadura", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Grupo" },
+        { Autor: "Álvarez, Gustavo", Titulo: "Cóndores no entierran todos los días", PalabrasClave: "violencia, páramo, muerte, Colombia", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Amado, Jorge", Titulo: "Doña Flor y sus dos maridos", PalabrasClave: "Brasil, sensualidad, cocina, fantasía", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Arango, Gonzalo", Titulo: "El oso y el colibrí", PalabrasClave: "poesía, nadaísmo, existencialismo", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Austen, Jane", Titulo: "Orgullo y prejuicio", PalabrasClave: "romance, clases sociales, ironía", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Balzac, Honoré de", Titulo: "Papá Goriot", PalabrasClave: "realismo, ambición, París, familia", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Baudelaire, Charles", Titulo: "Las flores del mal", PalabrasClave: "poesía, spleen, modernidad, simbolismo", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Beckett, Samuel", Titulo: "Esperando a Godot", PalabrasClave: "absurdo, espera, existencialismo", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Benedetti, Mario", Titulo: "La tregua", PalabrasClave: "vejez, amor, soledad, diario", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Böll, Heinrich", Titulo: "Opiniones de un payaso", PalabrasClave: "posguerra, arte, crítica social", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Bonnett, Piedad", Titulo: "Lo que no tiene nombre", PalabrasClave: "suicidio, maternidad, duelo", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Borges, Jorge Luis", Titulo: "Ficciones", PalabrasClave: "laberintos, espejos, bibliotecas, infinito", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Cuentos", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Brontë, Emily", Titulo: "Cumbres borrascosas", PalabrasClave: "venganza, pasión, páramos, oscuridad", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Caballero Calderón, Eduardo", Titulo: "Siervo sin tierra", PalabrasClave: "campesinado, violencia, Colombia", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Camus, Albert", Titulo: "El extranjero", PalabrasClave: "absurdo, indiferencia, crimen", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Carrasquilla, Tomás", Titulo: "Hace tiempos", PalabrasClave: "costumbrismo, Antioquia, tradición", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Castro Caycedo, Germán", Titulo: "Colombia amarga", PalabrasClave: "crónica, conflicto, dolor social", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Cela, Camilo José", Titulo: "La colmena", PalabrasClave: "posguerra, Madrid, realismo", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Grupo" },
+        { Autor: "Cervantes Saavedra, Miguel de", Titulo: "Don Quijote de la Mancha", PalabrasClave: "caballero, locura, idealismo", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Conrad, Joseph", Titulo: "El corazón de las tinieblas", PalabrasClave: "colonialismo, África, oscuridad interior", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Cortázar, Julio", Titulo: "Rayuela", PalabrasClave: "juego, París, Buenos Aires, contracultura", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "De Greiff, León", Titulo: "Antología Multilingüe", PalabrasClave: "poesía, música, ironía, vanguardia", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Dostoyevski, Fiódor", Titulo: "Crimen y castigo", PalabrasClave: "culpa, redención, asesinato, moral", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Eco, Umberto", Titulo: "El nombre de la rosa", PalabrasClave: "misterio, monasterio, biblioteca, herejía", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Faulkner, William", Titulo: "El ruido y la furia", PalabrasClave: "monólogo interior, decadencia, sur de EE.UU.", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "García Márquez, Gabriel", Titulo: "Cien años de soledad", PalabrasClave: "Macondo, realismo mágico, familia Buendía", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Grupo" },
+        { Autor: "Gogol, Nikolai", Titulo: "Almas muertas", PalabrasClave: "sátira, burócratas, Rusia", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Hemingway, Ernest", Titulo: "Por quien doblan las campanas", PalabrasClave: "guerra civil española, amor, muerte", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Hesse, Hermann", Titulo: "El lobo estepario", PalabrasClave: "soledad, dualidad, búsqueda espiritual", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Isaacs, Jorge", Titulo: "María", PalabrasClave: "romanticismo, amor trágico, naturaleza", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Kafka, Franz", Titulo: "La metamorfosis", PalabrasClave: "absurdo, transformación, alienación", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Kundera, Milan", Titulo: "La insoportable levedad del ser", PalabrasClave: "filosofía, amor, peso, ligereza", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Neruda, Pablo", Titulo: "Confieso que he vivido", PalabrasClave: "autobiografía, poesía, política, viajes", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Poe, Edgar Allan", Titulo: "Historias extraordinarias", PalabrasClave: "terror, misterio, muerte, locura", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Cuentos", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Rulfo, Juan", Titulo: "Pedro Páramo", PalabrasClave: "realismo mágico, muerte, Comala", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Sabato, Ernesto", Titulo: "El túnel", PalabrasClave: "obsesión, pintura, crimen, soledad", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Vargas Llosa, Mario", Titulo: "La ciudad y los perros", PalabrasClave: "colegio militar, violencia, Perú", Edad: "Adultos", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Antoine de Saint-Exupéry", Titulo: "El principito", PalabrasClave: "amistad, planeta, zorro, rosa", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Arciniegas, Triunfo", Titulo: "La silla que perdió una pata y otras historias", PalabrasClave: "humor, objetos, cotidianidad", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Baum, Frank", Titulo: "El maravilloso Mago de Oz", PalabrasClave: "aventura, amigos, Oz, fantasía", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Bradbury, Ray", Titulo: "Fahrenheit 451", PalabrasClave: "censura, libros, fuego, distopía", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Buitrago, Jairo", Titulo: "Las pesquisas comenzaron en Baker Street", PalabrasClave: "Sherlock Holmes, misterio, detectives", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Carroll, Lewis", Titulo: "Alicia en el país de las maravillas", PalabrasClave: "sueño, conejo, reina, absurdo", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Collins, Suzanne", Titulo: "Los juegos del hambre", PalabrasClave: "distopía, supervivencia, televisión", Edad: "Jóvenes", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Emocionante", Protagonista: "Joven" },
+        { Autor: "Collodi, Carlo", Titulo: "Pinocho", PalabrasClave: "madera, mentiras, hada, aventuras", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Criatura mágica" },
+        { Autor: "Dahl, Roald", Titulo: "Charlie y la fábrica de chocolate", PalabrasClave: "dulces, pobreza, excéntrico, sueños", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "De Amicis, Edmundo", Titulo: "Corazón", PalabrasClave: "escuela, amistad, valores, diario", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Defoe, Daniel", Titulo: "Robinson Crusoe", PalabrasClave: "náufrago, isla, supervivencia", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Ende, Michael", Titulo: "La historia interminable", PalabrasClave: "fantasía, libro mágico, Atreyu, Bastián", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Esopo", Titulo: "Fábulas", PalabrasClave: "moralejas, animales, brevedad", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "French, Jackie", Titulo: "Te extraño, Sofía", PalabrasClave: "amistad, pérdida, empatía", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Joven" },
+        { Autor: "Gaarder, Jostein", Titulo: "El mundo de Sofía", PalabrasClave: "filosofía, historia, cartas, preguntas", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Joven" },
+        { Autor: "García Márquez, Gabriel", Titulo: "Relato de un náufrago", PalabrasClave: "supervivencia, mar, periodismo", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Horacio Quiroga", Titulo: "El almohadón de plumas y otros cuentos", PalabrasClave: "terror, muerte, animales, selva", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "J.R.R. Tolkien", Titulo: "El Hobbit", PalabrasClave: "viaje, dragón, anillo, hobbit", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Criatura mágica" },
+        { Autor: "King, Stephen", Titulo: "El resplandor", PalabrasClave: "terror, hotel, soledad, poderes", Edad: "Jóvenes", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Kipling, Rudyard", Titulo: "Las aventuras de Mowgli", PalabrasClave: "selva, animales, ley, lobos", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Lewis, C.S.", Titulo: "El león, la bruja y el armario", PalabrasClave: "Narnia, invierno, sacrificio, niños", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "London, Jack", Titulo: "La llamada de la selva", PalabrasClave: "perro, Klondike, instinto, aventura", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Lowry, Lois", Titulo: "Anastasia Krupnik", PalabrasClave: "adolescencia, diario, familia, humor", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Malpica, Toño", Titulo: "Soldados en la lluvia", PalabrasClave: "guerra, niños soldados, Colombia", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Melville, Herman", Titulo: "Moby Dick", PalabrasClave: "ballena, obsesión, mar, capitán", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Mendoza, Mario", Titulo: "Satanás", PalabrasClave: "crimen, mal, Bogotá, thriller", Edad: "Jóvenes", Nivel: "Emocionante", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Emocionante", Protagonista: "Adulto" },
+        { Autor: "Meyer, Stephenie", Titulo: "Crepúsculo", PalabrasClave: "vampiros, amor, instituto, peligro", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Monterroso, Augusto", Titulo: "La oveja negra", PalabrasClave: "fábulas breves, humor, ironía", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Risa", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Niño, Jairo Aníbal", Titulo: "Puro pueblo", PalabrasClave: "costumbrismo, tradición, Colombia", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Oseman, Alice", Titulo: "Heartstopper", PalabrasClave: "romance, LGBTQ+, instituto, amistad", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Palacio, R.J.", Titulo: "La lección de August", PalabrasClave: "bullying, síndrome, escuela, bondad", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Poe, Edgar Allan", Titulo: "Cuentos de terror", PalabrasClave: "horror, misterio, gótico", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Pullman, Philip", Titulo: "La brújula dorada", PalabrasClave: "mundos paralelos, daimonion, osos", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Riordan, Rick", Titulo: "Percy Jackson y el ladrón del rayo", PalabrasClave: "mitología griega, semidioses, aventura", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Emocionante", Protagonista: "Joven" },
+        { Autor: "Rowling, J.K.", Titulo: "Harry Potter y la piedra filosofal", PalabrasClave: "magia, escuela, amistad, misterio", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Shelley, Mary", Titulo: "Frankenstein", PalabrasClave: "monstruo, creación, ciencia, soledad", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Misterio", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Sierra i Fabra, Jordi", Titulo: "Campos de fresas", PalabrasClave: "drogas, coma, jóvenes, conciencia", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Stevenson, Robert Louis", Titulo: "La isla del tesoro", PalabrasClave: "piratas, mapa, aventura, mar", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Joven" },
+        { Autor: "Verne, Julio", Titulo: "La vuelta al mundo en ochenta días", PalabrasClave: "viaje, apuesta, globo, tren", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Emocionante", Protagonista: "Adulto" },
+        { Autor: "Wilde, Oscar", Titulo: "El fantasma de Canterville", PalabrasClave: "humor, fantasmas, familia americana", Edad: "Jóvenes", Nivel: "Normal", Tipo: "Novela", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Criatura mágica" },
+        { Autor: "Ahlberg, Janet y Allan", Titulo: "¡Adiós, pequeño!", PalabrasClave: "mascota, muerte, despedida", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Allsburg, Chris Van", Titulo: "El expreso Polar", PalabrasClave: "Navidad, tren, Polo Norte, ilusión", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Fantasía", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Andersen, Hans Christian", Titulo: "La reina de las nieves", PalabrasClave: "amistad, espejo, reino, Kay", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Andruetto, María Teresa", Titulo: "El árbol de lilas", PalabrasClave: "naturaleza, abuela, recuerdos", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Anónimo", Titulo: "Lazarillo de Tormes (versión infantil)", PalabrasClave: "pícaro, hambre, engaños", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Arciniegas, Triunfo", Titulo: "El león que escribía cartas de amor", PalabrasClave: "animales, humor, amor", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Barrie, J.M.", Titulo: "Peter Pan", PalabrasClave: "niño que no crece, hada, Campanilla", Edad: "Niños", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Browne, Anthony", Titulo: "Gorila", PalabrasClave: "zoo, imaginación, papá", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Buitrago, Jairo", Titulo: "Camino a casa", PalabrasClave: "migración, familia, camino", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Cali, Davide", Titulo: "El enemigo", PalabrasClave: "guerra, soldados, absurdo", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Adulto" },
+        { Autor: "Carvajal, Lizardo", Titulo: "El vendedor de sandías", PalabrasClave: "oficio, humor, mercado", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Castro Saavedra, Carlos", Titulo: "A los niños de Colombia", PalabrasClave: "poesía, patria, derechos", Edad: "Niños", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Chaparro Valderrama, Hugo", Titulo: "El amor de una jirafa", PalabrasClave: "animales, afecto, altura", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Coll, Ivar Da", Titulo: "Chigüiro, albo y ata", PalabrasClave: "chigüiro, selva, humor", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "De Paola, Tomie", Titulo: "Abuela de arriba y abuela de abajo", PalabrasClave: "abuelas, memoria, cariño", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Persona mayor" },
+        { Autor: "Dickens, Charles", Titulo: "Cuento de Navidad (versión infantil)", PalabrasClave: "Navidad, fantasmas, Scrooge", Edad: "Niños", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Dipacho", Titulo: "Jacinto y María José", PalabrasClave: "perros, aventura, amistad", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Disney", Titulo: "El libro de la selva", PalabrasClave: "Mowgli, animales, aventura", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Ende, Michael", Titulo: "El teatro de sombras", PalabrasClave: "imaginación, juego, sombras", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Fantasía", Ritmo: "Tranquilo", Protagonista: "Niño" },
+        { Autor: "Falconer, Ian", Titulo: "Olivia", PalabrasClave: "cerdita, arte, energía", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Frabetti, Carlo", Titulo: "Jonás y la ballena", PalabrasClave: "biblia, mar, fe", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Gómez, José Andrés", Titulo: "El catálogo Maxwell de objetos curiosos", PalabrasClave: "objetos mágicos, inventos", Edad: "Niños", Nivel: "Normal", Tipo: "Novela", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Grejniec, Michael", Titulo: "¿A qué sabe la luna?", PalabrasClave: "cooperación, animales, luna", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Grimm, Wilhelm y Jacob", Titulo: "El pescador y su mujer", PalabrasClave: "deseos, pez mágico, ambición", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Kasza, Keiko", Titulo: "El estofado del lobo", PalabrasClave: "lobo, ingenio, animales", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Lionni, Leo", Titulo: "Una piedra extraordinaria", PalabrasClave: "amistad, cambio, ranas", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Llenas, Anna", Titulo: "El monstruo de colores", PalabrasClave: "emociones, colores, inteligencia emocional", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Criatura mágica" },
+        { Autor: "Machado, Ana María", Titulo: "Niña bonita", PalabrasClave: "conejos, identidad, ternura", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "McKee, David", Titulo: "Elmer", PalabrasClave: "elefante, diferencias, autoestima", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Norac, Carl", Titulo: "Mi abuela es una estrella", PalabrasClave: "abuela, muerte, cielo", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Persona mayor" },
+        { Autor: "Perrault, Charles", Titulo: "Cuentos inolvidables", PalabrasClave: "Caperucita, Barba Azul, hadas", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Pombo, Rafael", Titulo: "Cuentos de Pombo", PalabrasClave: "fábulas, moralejas, animales", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Rathmann, Peggy", Titulo: "Buenas noches, Gorila", PalabrasClave: "zoo, noche, humor", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Risa", Ritmo: "Tranquilo", Protagonista: "Animal" },
+        { Autor: "Rodari, Gianni", Titulo: "Cuentos por teléfono", PalabrasClave: "fantasía, inventos, brevedad", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Sendak, Maurice", Titulo: "Donde viven los monstruos", PalabrasClave: "monstruos, imaginación, rebeldía", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Fantasía", Ritmo: "Normal", Protagonista: "Niño" },
+        { Autor: "Stilton, Geronimo", Titulo: "El templo del rubí de fuego", PalabrasClave: "ratones, aventura, misterio", Edad: "Niños", Nivel: "Normal", Tipo: "Novela", Emocion: "Aventura", Ritmo: "Normal", Protagonista: "Animal" },
+        { Autor: "Ungerer, Tomi", Titulo: "Los tres bandidos", PalabrasClave: "bandidos, huérfana, bondad", Edad: "Niños", Nivel: "Normal", Tipo: "Álbum", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
+        { Autor: "Wilde, Oscar", Titulo: "El príncipe feliz y otros cuentos", PalabrasClave: "estatua, golondrina, solidaridad", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Criatura mágica" }
+    ];
+
+    // --------------------- RESET FIABLE PARA iOS ---------------------
+    function resetFormulario() {
+        const selects = ['edad', 'tipo', 'emocion', 'ritmo', 'nivel', 'protagonista'];
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';   // más fiable que selectedIndex en iOS
+        });
+        document.getElementById('palabraClave').value = '';
+        const resultadoDiv = document.getElementById('resultado');
+        resultadoDiv.style.display = 'none';
+        resultadoDiv.innerHTML = '';
+        const errorDiv = document.querySelector('.error');
+        if (errorDiv) errorDiv.remove();
+    }
+
+    function validarFormulario() {
+        const selects = ['edad', 'tipo', 'emocion', 'ritmo', 'nivel', 'protagonista'];
+        for (let id of selects) {
+            const select = document.getElementById(id);
+            if (!select.value || select.value === "") return false;
+        }
+        return true;
+    }
+
+    function recomendarLibros(edad, tipo, emocion, ritmo, nivel, palabraClave, protagonista) {
+        const librosFiltrados = libros.filter(libro => libro.Edad === edad);
+        if (librosFiltrados.length === 0) return [];
+        let puntajes = [];
+        for (let libro of librosFiltrados) {
+            let puntos = 0;
+            if (libro.Tipo === tipo) puntos += 10;
+            if (libro.Emocion === emocion) puntos += 10;
+            if (libro.Ritmo === ritmo) puntos += 10;
+            if (libro.Nivel === nivel) puntos += 10;
+            if (palabraClave && libro.PalabrasClave.toLowerCase().includes(palabraClave.toLowerCase())) puntos += 5;
+            if (libro.Protagonista === protagonista) puntos += 10;
+            puntajes.push({ libro, puntos });
+        }
+        puntajes.sort((a,b) => b.puntos - a.puntos);
+        return puntajes.slice(0,2);
+    }
+
+    const form = document.getElementById('formRecomienda');
+    const resultadoDiv = document.getElementById('resultado');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validarFormulario()) {
+            if (!document.querySelector('.error')) {
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error';
+                errorMsg.textContent = '⚠️ Por favor, responde todas las preguntas (1 a 5 y 7) antes de recomendar. La palabra clave es opcional.';
+                form.insertAdjacentElement('afterend', errorMsg);
+            }
+            return;
+        }
+        const errorDiv = document.querySelector('.error');
+        if (errorDiv) errorDiv.remove();
+
+        const edad = document.getElementById('edad').value;
+        const tipo = document.getElementById('tipo').value;
+        const emocion = document.getElementById('emocion').value;
+        const ritmo = document.getElementById('ritmo').value;
+        const nivel = document.getElementById('nivel').value;
+        const palabraClave = document.getElementById('palabraClave').value.trim();
+        const protagonista = document.getElementById('protagonista').value;
+
+        const recomendados = recomendarLibros(edad, tipo, emocion, ritmo, nivel, palabraClave, protagonista);
+        if (recomendados.length === 0) {
+            resultadoDiv.innerHTML = `<p>❌ No encontramos libros que coincidan con tus gustos dentro de la categoría <strong>${edad}</strong>. Intenta cambiar algunas opciones.</p>`;
+            resultadoDiv.style.display = 'block';
+            return;
+        }
+
+        let html = `<h3>📖 Para ti recomendamos estos dos libros (categoría: ${edad}):</h3>`;
+        for (let item of recomendados) {
+            const libro = item.libro;
+            const puntos = item.puntos;
+            html += `
+                <div class="libro">
+                    <h3>${libro.Titulo}</h3>
+                    <p><strong>Autor/a:</strong> ${libro.Autor}</p>
+                    <p><span class="badge">${libro.Tipo}</span> <span class="badge">${libro.Emocion}</span> <span class="badge">Ritmo ${libro.Ritmo}</span> <span class="badge">Nivel ${libro.Nivel}</span> <span class="badge">Protagonista: ${libro.Protagonista}</span></p>
+                    <p>🔑 Palabras clave: ${libro.PalabrasClave}</p>
+                    <p>⭐ Puntaje de coincidencia: <strong>${puntos}</strong> puntos</p>
+                </div>
+            `;
+        }
+        html += `<p style="margin-top: 0.8rem;">✨ ¡Elige el que más te llame la atención! Pregunta por él en nuestra biblioteca.</p>`;
+        resultadoDiv.innerHTML = html;
+        resultadoDiv.style.display = 'block';
+    });
+
+    window.addEventListener('DOMContentLoaded', resetFormulario);
+    // Para iOS: si el DOM ya cargó, resetear de nuevo
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', resetFormulario);
+    } else {
+        resetFormulario();
+    }
+</script>
+</body>
+</html>
