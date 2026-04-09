@@ -219,12 +219,7 @@
 </div>
 
 <script>
-    // BASE DE DATOS (120 libros) - misma que antes, omito por brevedad pero está completa
-    // Para que el código no se alargue excesivamente, aquí debes incluir el array 'libros' que ya tienes.
-    // Como es muy extenso, lo he copiado al final del script (ver abajo). Por ahora pongo una declaración vacía.
-        // --------------------------------------------------------------
-    // BASE DE DATOS COMPLETA (120 libros con Protagonista)
-    // --------------------------------------------------------------
+    // ======================= BASE DE DATOS COMPLETA =======================
     const libros = [
         { Autor: "Abad Faciolince, Héctor", Titulo: "El olvido que seremos", PalabrasClave: "memoria, familia, violencia, Colombia", Edad: "Adultos", Nivel: "Normal", Tipo: "Crónica o Ensayo", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
         { Autor: "Adichie Ngozi, Chimamanda", Titulo: "Medio sol amarillo", PalabrasClave: "guerra, Biafra, hermanas, política", Edad: "Adultos", Nivel: "Normal", Tipo: "Novela", Emocion: "Aprendizaje", Ritmo: "Normal", Protagonista: "Adulto" },
@@ -346,17 +341,16 @@
         { Autor: "Wilde, Oscar", Titulo: "El príncipe feliz y otros cuentos", PalabrasClave: "estatua, golondrina, solidaridad", Edad: "Niños", Nivel: "Normal", Tipo: "Cuentos", Emocion: "Aprendizaje", Ritmo: "Tranquilo", Protagonista: "Criatura mágica" }
     ];
 
-    // --------------------- RESET FIABLE PARA iOS ---------------------
+    // ======================= FUNCIONES =======================
     function resetFormulario() {
         const selects = ['edad', 'tipo', 'emocion', 'ritmo', 'nivel', 'protagonista'];
         selects.forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.value = '';   // más fiable que selectedIndex en iOS
+            if (el) el.value = '';
         });
         document.getElementById('palabraClave').value = '';
-        const resultadoDiv = document.getElementById('resultado');
-        resultadoDiv.style.display = 'none';
-        resultadoDiv.innerHTML = '';
+        document.getElementById('resultado').style.display = 'none';
+        document.getElementById('resultado').innerHTML = '';
         const errorDiv = document.querySelector('.error');
         if (errorDiv) errorDiv.remove();
     }
@@ -364,41 +358,49 @@
     function validarFormulario() {
         const selects = ['edad', 'tipo', 'emocion', 'ritmo', 'nivel', 'protagonista'];
         for (let id of selects) {
-            const select = document.getElementById(id);
-            if (!select.value || select.value === "") return false;
+            const val = document.getElementById(id).value;
+            if (!val || val === '') return false;
         }
         return true;
     }
 
+    // NUEVA PONDERACIÓN: Protagonista y palabra clave valen 15 puntos cada uno
     function recomendarLibros(edad, tipo, emocion, ritmo, nivel, palabraClave, protagonista) {
-        const librosFiltrados = libros.filter(libro => libro.Edad === edad);
-        if (librosFiltrados.length === 0) return [];
-        let puntajes = [];
-        for (let libro of librosFiltrados) {
+        const filtrados = libros.filter(libro => libro.Edad === edad);
+        if (filtrados.length === 0) return [];
+        const puntajes = [];
+        for (let libro of filtrados) {
             let puntos = 0;
+            // Tipo, Emoción, Ritmo, Nivel: 10 puntos cada uno
             if (libro.Tipo === tipo) puntos += 10;
             if (libro.Emocion === emocion) puntos += 10;
             if (libro.Ritmo === ritmo) puntos += 10;
             if (libro.Nivel === nivel) puntos += 10;
-            if (palabraClave && libro.PalabrasClave.toLowerCase().includes(palabraClave.toLowerCase())) puntos += 5;
-            if (libro.Protagonista === protagonista) puntos += 10;
+            // Palabra clave: 15 puntos si coincide
+            if (palabraClave && libro.PalabrasClave.toLowerCase().includes(palabraClave.toLowerCase())) {
+                puntos += 15;
+            }
+            // Protagonista: 15 puntos
+            if (libro.Protagonista === protagonista) puntos += 15;
             puntajes.push({ libro, puntos });
         }
+        // Orden descendente
         puntajes.sort((a,b) => b.puntos - a.puntos);
+        // Devolver los dos primeros
         return puntajes.slice(0,2);
     }
 
     const form = document.getElementById('formRecomienda');
     const resultadoDiv = document.getElementById('resultado');
 
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!validarFormulario()) {
             if (!document.querySelector('.error')) {
-                const errorMsg = document.createElement('div');
-                errorMsg.className = 'error';
-                errorMsg.textContent = '⚠️ Por favor, responde todas las preguntas (1 a 5 y 7) antes de recomendar. La palabra clave es opcional.';
-                form.insertAdjacentElement('afterend', errorMsg);
+                const err = document.createElement('div');
+                err.className = 'error';
+                err.textContent = '⚠️ Por favor, responde todas las preguntas (1 a 5 y 7). La palabra clave es opcional.';
+                form.insertAdjacentElement('afterend', err);
             }
             return;
         }
@@ -415,32 +417,31 @@
 
         const recomendados = recomendarLibros(edad, tipo, emocion, ritmo, nivel, palabraClave, protagonista);
         if (recomendados.length === 0) {
-            resultadoDiv.innerHTML = `<p>❌ No encontramos libros que coincidan con tus gustos dentro de la categoría <strong>${edad}</strong>. Intenta cambiar algunas opciones.</p>`;
+            resultadoDiv.innerHTML = `<p>❌ No hay libros para <strong>${edad}</strong> con esas características. Intenta cambiar algunas opciones.</p>`;
             resultadoDiv.style.display = 'block';
             return;
         }
-
-        let html = `<h3>📖 Para ti recomendamos estos dos libros (categoría: ${edad}):</h3>`;
+        let html = `<h3>📖 Para ti (${edad}):</h3>`;
         for (let item of recomendados) {
-            const libro = item.libro;
-            const puntos = item.puntos;
+            const l = item.libro;
+            const p = item.puntos;
             html += `
                 <div class="libro">
-                    <h3>${libro.Titulo}</h3>
-                    <p><strong>Autor/a:</strong> ${libro.Autor}</p>
-                    <p><span class="badge">${libro.Tipo}</span> <span class="badge">${libro.Emocion}</span> <span class="badge">Ritmo ${libro.Ritmo}</span> <span class="badge">Nivel ${libro.Nivel}</span> <span class="badge">Protagonista: ${libro.Protagonista}</span></p>
-                    <p>🔑 Palabras clave: ${libro.PalabrasClave}</p>
-                    <p>⭐ Puntaje de coincidencia: <strong>${puntos}</strong> puntos</p>
+                    <h3>${l.Titulo}</h3>
+                    <p><strong>${l.Autor}</strong></p>
+                    <p><span class="badge">${l.Tipo}</span> <span class="badge">${l.Emocion}</span> <span class="badge">Ritmo ${l.Ritmo}</span> <span class="badge">Nivel ${l.Nivel}</span> <span class="badge">${l.Protagonista}</span></p>
+                    <p>🔑 ${l.PalabrasClave}</p>
+                    <p>⭐ Coincidencia: <strong>${p}</strong> puntos</p>
                 </div>
             `;
         }
-        html += `<p style="margin-top: 0.8rem;">✨ ¡Elige el que más te llame la atención! Pregunta por él en nuestra biblioteca.</p>`;
+        html += `<p>✨ ¡Elige el que más te guste! Pregunta en la biblioteca.</p>`;
         resultadoDiv.innerHTML = html;
         resultadoDiv.style.display = 'block';
     });
 
+    // Inicialización: resetear todo al cargar
     window.addEventListener('DOMContentLoaded', resetFormulario);
-    // Para iOS: si el DOM ya cargó, resetear de nuevo
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', resetFormulario);
     } else {
